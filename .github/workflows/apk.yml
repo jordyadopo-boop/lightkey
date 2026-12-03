@@ -41,6 +41,10 @@ jobs:
         run: |
           mkdir -p ~/.android
           if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore; else cp android-src/ttl.keystore ~/.android/debug.keystore; fi
+          K="$HOME/.android/debug.keystore"
+          sed -i "0,/^android {/s##android {\n    signingConfigs { debug { storeFile file('$K'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }\n#" app/android/app/build.gradle
+          sed -i "0,/buildTypes {/s##buildTypes {\n        debug { signingConfig signingConfigs.debug }#" app/android/app/build.gradle
+          grep -n -A3 "signingConfigs\|buildTypes" app/android/app/build.gradle
       - name: Build
         working-directory: app/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
@@ -48,5 +52,6 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cp app/android/app/build/outputs/apk/debug/app-debug.apk ToTheLight.apk
+          keytool -printcert -jarfile ToTheLight.apk | grep SHA256 | grep -q 'C1:FB:65:FB' || { echo 'Mauvaise clé de signature'; exit 1; }
           gh release view tothelight-apk >/dev/null 2>&1 || gh release create tothelight-apk --title "To the Light — APK Android" --notes "Installe ToTheLight.apk sur ton téléphone (autorise les sources inconnues)."
           gh release upload tothelight-apk ToTheLight.apk --clobber
