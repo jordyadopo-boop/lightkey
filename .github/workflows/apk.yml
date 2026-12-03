@@ -2,7 +2,7 @@ name: APK To the Light
 on:
   push:
     branches: [main]
-    paths: [tothelight.html, lk.js, lk.css, 'assets/**', .github/workflows/apk.yml]
+    paths: [tothelight.html, lk.js, lk.css, 'assets/**', 'android-src/**', .github/workflows/apk.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,6 +30,9 @@ jobs:
           npx cap init "To the Light" com.lightkey.tothelight --web-dir www
           npx cap add android
           sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item>\n        <item name="android:windowFullscreen">true</item>#' android/app/src/main/res/values/styles.xml
+          cp ../android-src/*.java android/app/src/main/java/com/lightkey/tothelight/
           npx cap sync android
       - name: Build
         working-directory: app/android
