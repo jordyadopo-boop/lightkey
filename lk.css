@@ -12,10 +12,12 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+html.sky body::before,html.sky body::after{display:none}
+html.sky{color-scheme:dark}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--f-body);font-size:15px;line-height:1.55;color:var(--text);min-height:100vh;background-color:var(--bg);
-  background:var(--bgimg) center/cover fixed no-repeat,
+  background:linear-gradient(var(--veil,transparent),var(--veil,transparent)),var(--bgimg) center/cover fixed no-repeat,
     radial-gradient(900px 600px at 85% -10%, color-mix(in srgb,var(--accent2) 18%,transparent), transparent 65%),
     radial-gradient(900px 700px at 0% 30%, color-mix(in srgb,var(--accent) 12%,transparent), transparent 60%),
     radial-gradient(1200px 800px at 50% 120%, color-mix(in srgb,var(--accent2) 12%,transparent), transparent 60%),

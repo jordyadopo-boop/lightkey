@@ -4,6 +4,7 @@
 const $=id=>document.getElementById(id);
 const KEY='frappe.v1';
 const PRESETS={
+  aube:{n:'Ciel d\'automne',bg:'#2b1622',bg2:'#4a2433',surf:'#3a1c2a',text:'#fff6f0',muted:'#e6c3b8',acc:'#ffc9a8',acc2:'#ff9ec0',danger:'#ff5a5a'},
   blanc:{n:'Blanc néon',bg:'#000000',bg2:'#0c0c0e',surf:'#0a0a0c',text:'#f5f7fa',muted:'#8a8f99',acc:'#ffffff',acc2:'#c9d2dc',danger:'#ff2a4f'},
   or:{n:'Or néon',bg:'#000000',bg2:'#0e0a02',surf:'#0c0904',text:'#fff6e0',muted:'#9c8f72',acc:'#ffc93c',acc2:'#ffe7a3',danger:'#ff2a4f'},
   neon:{n:'Néon cyan',bg:'#000000',bg2:'#04021a',surf:'#07071a',text:'#eaf6ff',muted:'#7f8bb0',acc:'#00f0ff',acc2:'#ff2bd6',danger:'#ff2a4f'},
@@ -15,13 +16,13 @@ const PRESETS={
   solaire:{n:'Or quantique',bg:'#000000',bg2:'#171003',surf:'#120d04',text:'#fff8e8',muted:'#b3a07a',acc:'#ffd23d',acc2:'#00f0ff',danger:'#ff3b3b'},
   rouge:{n:'Laser rouge',bg:'#000000',bg2:'#1a0303',surf:'#130606',text:'#ffeeee',muted:'#b38a8a',acc:'#ff2a3d',acc2:'#ff9a2e',danger:'#ffe03d'},
 };
-const DEF={preset:'blanc',colors:null,surface:'translucide',alpha:55,blur:14,field:60,scale:100,speed:100,adapt:true,accents:true,kb:true,sound:true,src:'fr',mode:'survie',layout:'azerty',
+const DEF={preset:'aube',colors:null,surface:'translucide',alpha:55,blur:14,field:60,scale:100,speed:100,adapt:true,accents:true,kb:true,sound:true,src:'fr',mode:'survie',layout:'azerty',
   shooter:'tourelle',courseDur:60,courseSrc:'fr',reflexSet:'home',memSrc:'mots',nivMode:'test',nivSrc:'fr'};
 const GDEF={course:{best:0,bestAcc:0,games:0},reflexe:{best:{},games:0},memoire:{best:0,games:0},niveau:{best:0,bestInf:0,games:0},avion:{best:0,games:0}};
 let store={settings:{...DEF},bgimg:null,records:{score:0,wpm:0,lvl:0,games:0},history:[],keys:{},games:JSON.parse(JSON.stringify(GDEF)),log:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);store={...store,...o,settings:{...DEF,...(o.settings||{})},games:{...JSON.parse(JSON.stringify(GDEF)),...(o.games||{})}}}}catch(e){}
 const S=store.settings;
-if(!PRESETS[S.preset]||!store.v3){if(!S.colors)S.preset='blanc';store.v3=1}
+if(!PRESETS[S.preset]||!store.v4){if(!S.colors)S.preset='aube';store.v3=store.v4=1}
 if(!store.v4){store.log=(store.history||[]).map(h=>({...h,game:'laser'}));store.v4=1}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...store,bgimg:null}))}catch(_){}}}
 function logGame(e){store.log.push({d:Date.now(),...e});if(store.log.length>5000)store.log.shift();save()}
@@ -29,7 +30,7 @@ function logGame(e){store.log.push({d:Date.now(),...e});if(store.log.length>5000
 /* ---------- thème ---------- */
 const hexRgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const rgba=(h,a)=>{const[r,g,b]=hexRgb(h);return`rgba(${r},${g},${b},${a})`};
-const colors=()=>S.colors||PRESETS[S.preset]||PRESETS.blanc;
+const colors=()=>S.colors||PRESETS[S.preset]||PRESETS.aube;
 const root=document.documentElement;
 function applyTheme(){
   const c=colors(),r=root.style;
@@ -38,7 +39,9 @@ function applyTheme(){
   const[mr,mg,mb]=hexRgb(c.muted);r.setProperty('--line',`rgba(${mr},${mg},${mb},.24)`);
   let a=S.alpha/100,b=S.blur;if(S.surface==='opaque'){a=1;b=0}if(S.surface==='transparent'){a=0;b=0}
   r.setProperty('--alpha',a);r.setProperty('--blur',b+'px');
-  r.setProperty('--bgimg',store.bgimg?`url(${store.bgimg})`:'none');
+  const sky=!S.colors&&S.preset==='aube';root.classList.toggle('sky',sky);
+  r.setProperty('--bgimg',store.bgimg?`url(${store.bgimg})`:sky?'url(assets/sky.jpg)':'none');
+  r.setProperty('--veil',sky||store.bgimg?'rgba(43,22,34,.42)':'transparent');
   return c;
 }
 

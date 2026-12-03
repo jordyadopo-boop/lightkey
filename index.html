@@ -25,10 +25,17 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+#bgv{display:none}
+html.sky #bgv{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none;filter:saturate(1.05)}
+html.sky body{background:none;background-color:var(--bg)}
+html.sky>body::before{display:block;z-index:-1;background:linear-gradient(180deg,rgba(43,22,34,.55),rgba(43,22,34,.35) 40%,rgba(43,22,34,.6));mask-image:none}
+@media (prefers-reduced-motion:reduce){html.sky #bgv{display:none}html.sky body{background:url(assets/sky.jpg) center/cover fixed}}
+html.sky body::after{display:none}
+html.sky{color-scheme:dark}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--f-body);font-size:15px;line-height:1.55;color:var(--text);
-  background:var(--bgimg) center/cover fixed no-repeat,
+  background:linear-gradient(var(--veil,transparent),var(--veil,transparent)),var(--bgimg) center/cover fixed no-repeat,
     radial-gradient(900px 600px at 85% -10%, color-mix(in srgb,var(--accent2) 22%,transparent), transparent 65%),
     radial-gradient(900px 700px at 0% 30%, color-mix(in srgb,var(--accent) 16%,transparent), transparent 60%),
     radial-gradient(1200px 800px at 50% 120%, color-mix(in srgb,var(--accent2) 14%,transparent), transparent 60%),
@@ -180,6 +187,7 @@ section{padding-block:34px}
 </style>
 </head>
 <body>
+<video id="bgv" autoplay muted loop playsinline preload="auto" poster="assets/sky.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video>
 <header class="top wrap">
   <div class="bar glass">
     <a class="logo" href="#jeux"><b>L</b>LIGHTKEY</a>
