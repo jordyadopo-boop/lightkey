@@ -24,7 +24,7 @@ const S=store.settings;
 if(!PRESETS[S.preset]||!store.v3){if(!S.colors)S.preset='blanc';store.v3=1}
 if(!store.v4){store.log=(store.history||[]).map(h=>({...h,game:'laser'}));store.v4=1}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){try{localStorage.setItem(KEY,JSON.stringify({...store,bgimg:null}))}catch(_){}}}
-function logGame(e){store.log.push({d:Date.now(),...e});if(store.log.length>400)store.log.shift();save()}
+function logGame(e){store.log.push({d:Date.now(),...e});if(store.log.length>5000)store.log.shift();save()}
 
 /* ---------- thème ---------- */
 const hexRgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};

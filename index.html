@@ -147,7 +147,8 @@ svg.spark{width:100%;height:150px;display:block}
 .heat .key{position:relative;cursor:default}
 .legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:60px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(var(--surf-rgb),.5),var(--danger))}
-table.hist{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+table.histwrap{max-height:360px;overflow:auto}.hist th{position:sticky;top:0;background:var(--surface,#0a0a0a)}
+.hist{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 table.hist td,table.hist th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
 table.hist th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 table.hist td:first-child,table.hist th:first-child{text-align:left}
@@ -272,7 +273,7 @@ section{padding-block:34px}
       <h3 id="sparkTitle">Vitesse</h3>
       <svg class="spark" id="spark" viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Courbe de progression"></svg>
       <div class="tblwrap mt">
-        <table class="hist"><thead><tr><th>Date</th><th>Jeu</th><th>Résultat</th><th>Préc.</th></tr></thead><tbody id="histBody"></tbody></table>
+        <div class="histwrap"><table class="hist"><thead><tr><th>Date</th><th>Jeu</th><th>Résultat</th><th>Préc.</th></tr></thead><tbody id="histBody"></tbody></table></div>
       </div>
     </div>
     <div class="panel glass">
@@ -363,8 +364,8 @@ function renderProg(){
   else{const mx=Math.max(...pts),mn=Math.min(...pts),sp=mx-mn||1;const P=pts.map((v,i)=>[i/(pts.length-1)*580+10,140-(v-mn)/sp*120]);
     const d=P.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
     sv.innerHTML=`<path d="${d} L590 150 L10 150 Z" fill="var(--accent)" opacity=".08"/><path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.5" style="filter:drop-shadow(0 0 6px var(--accent))" vector-effect="non-scaling-stroke"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--accent)"/>`).join('')}
-  const rows=st.log.slice(-15).reverse();
-  $('histBody').innerHTML=rows.length?rows.map(e=>`<tr><td>${new Date(e.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})} ${new Date(e.d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td><td>${NAMES[e.game]||e.game}</td><td>${res(e)}</td><td>${e.acc!=null?e.acc+'%':'–'}</td></tr>`).join(''):'<tr><td colspan="4" class="hint">Aucune partie pour l\'instant.</td></tr>';
+  const rows=st.log.slice().reverse();
+  $('histBody').innerHTML=rows.length?rows.map(e=>`<tr><td>${new Date(e.d).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})} ${new Date(e.d).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</td><td>${NAMES[e.game]||e.game}</td><td>${res(e)}</td><td>${e.acc!=null?e.acc+'%':'–'}</td></tr>`).join(''):'<tr><td colspan="4" class="hint">Aucune partie pour l\'instant.</td></tr>';
 }
 function renderHeat(){
   const map=L.buildKbInto($('heat'));
