@@ -311,6 +311,7 @@ const GAMES=[
   {id:'reflexe',href:'reflexe.html',n:'RÉFLEXE',d:'Une touche s\'allume : frappe-la. 40 touches, ton temps de réaction moyen.',svg:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M13 7l-3 5h4l-3 5"/>',r:()=>['Repos',G.reflexe.best.home?G.reflexe.best.home+' ms':'–']},
   {id:'memoire',href:'memoire.html',n:'MÉMOIRE',d:'Une séquence apparaît puis s\'efface. Retape-la de tête, elle s\'allonge.',svg:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 3 5 3 3 0 0 0 5 1V5a3 3 0 0 0-3-1z"/><path d="M15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-3 5 3 3 0 0 1-5 1"/>',r:()=>['Record',G.memoire.best]},
   {id:'niveau',href:'niveau.html',n:'NIVEAU',d:'Test de 2 min ou mode infini : le texte défile de plus en plus vite. Tiens le rythme et découvre ton rang.',svg:'<path d="M3 20h18"/><path d="M5 16l4-4 3 3 7-8"/><path d="M15 7h4v4"/>',r:()=>['Test 2 min',G.niveau&&G.niveau.best?G.niveau.best+' MPM':'–']},
+  {id:'avion',href:'avion.html',n:'AVION',d:'En 3D au-dessus de la mer : des blocs blindés foncent sur ton avion. Tape leur mot pour tirer et les faire exploser.',svg:'<path d="M2 16l20-5-20-5 4 5z"/><path d="M6 11h9"/>',r:()=>['Record',G.avion&&G.avion.best?G.avion.best:'–']},
 ];
 function renderGames(){
   $('games').innerHTML=GAMES.map(g=>{const[k,v]=g.r();return`<a class="gcard glass" href="${g.href}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${g.svg}</svg><h3>${g.n}</h3><p>${g.d}</p><div class="gr"><span>${k}</span><b>${v}</b></div><span class="go">Jouer →</span></a>`}).join('');
@@ -353,8 +354,8 @@ function upd(full=true){
 
 /* progrès */
 let pg='laser';
-const NAMES={laser:'Laser',course:'Course',reflexe:'Réflexe',memoire:'Mémoire',niveau:'Niveau'};
-const MET={laser:['Vitesse (MPM)',e=>e.wpm],course:['Vitesse (MPM)',e=>e.wpm],reflexe:['Temps moyen (ms, plus bas = mieux)',e=>e.ms],memoire:['Score',e=>e.score],niveau:['Vitesse tenue (MPM)',e=>e.v]};
+const NAMES={laser:'Laser',course:'Course',reflexe:'Réflexe',memoire:'Mémoire',niveau:'Niveau',avion:'Avion'};
+const MET={laser:['Vitesse (MPM)',e=>e.wpm],course:['Vitesse (MPM)',e=>e.wpm],reflexe:['Temps moyen (ms, plus bas = mieux)',e=>e.ms],memoire:['Score',e=>e.score],niveau:['Vitesse tenue (MPM)',e=>e.v],avion:['Score',e=>e.score]};
 L.seg($('segProg'),Object.entries(NAMES),()=>pg,v=>{pg=v;renderProg()});
 const res=e=>e.game==='niveau'?e.v+' MPM · '+(e.mode==='infini'?'infini':'test'):e.game==='reflexe'?e.ms+' ms':e.game==='memoire'?e.score+' pts':e.game==='course'?e.wpm+' MPM':L.fmt(e.score||0)+' pts · '+(e.wpm||0)+' MPM';
 function renderProg(){
