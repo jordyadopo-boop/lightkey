@@ -129,6 +129,11 @@ const terrain=new T.Mesh(new T.PlaneBufferGeometry(3000,3000,140,140).rotateX(-M
       c*=1.-.3*uRn; c*=mix(vec3(1.),vec3(.16,.19,.36),uNt); float d=length(vW.xz-cameraPosition.xz); c=mix(c,fogC,1.-exp(-pow(d*.0011*(1.+1.6*uRn),1.5)));
       gl_FragColor=vec4(c,1.); }`}));
 terrain.position.y=TER_Y;scene.add(terrain);
+/* hauteur du sol (copie JS du shader) pour le crash au contact */
+const fr=x=>x-Math.floor(x);function hs2(x,y){let a=fr(x*.1031),b=fr(y*.1031),c=fr(x*.1031);const d=a*(b+33.33)+b*(c+33.33)+c*(a+33.33);a+=d;b+=d;c+=d;return fr((a+b)*c)}
+function vn2(x,y){const ix=Math.floor(x),iy=Math.floor(y);let fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);const m=(p,q,t)=>p+(q-p)*t;return m(m(hs2(ix,iy),hs2(ix+1,iy),fx),m(hs2(ix,iy+1),hs2(ix+1,iy+1),fx),fy)}
+function fbm2(x,y){let s=0,a=.5;for(let i=0;i<5;i++){s+=a*vn2(x,y);x=x*2.03+1.7;y=y*2.03+9.2;a*=.5}return s}
+function groundY(x,z){const tu=terrain.material.uniforms,qx=x,qz=z-tu.uOff.value,e=fbm2(qx*.0032,qz*.0032)-.47+(fbm2(qx*.02,qz*.02)-.5)*.06;return TER_Y+Math.max(e,0)*140*(1-.8*tu.uLow.value)}
 
 /* nuages */
 const pc=document.createElement('canvas');pc.width=pc.height=128;const px2=pc.getContext('2d'),gr=px2.createRadialGradient(52,46,4,64,64,62);
@@ -380,7 +385,7 @@ function frame(now){
   if(!frozen)tt+=dt;
   let v=0;
   if(play){G.t+=dt;G.v=V0+ACC*G.t;G.vmax=G.v;v=G.v;G.dist+=v*dt;
-    const s=steer(),la=lat();G.vx+=(s*la-G.vx)*Math.min(1,dt*7);G.px+=G.vx*dt;{const sv=steerV();G.vy+=(sv*38-G.vy)*Math.min(1,dt*5);G.dy+=G.vy*dt;const lo=TER_Y+4-G.py;if(G.dy<lo){G.dy=lo;G.vy=Math.max(0,G.vy)}}
+    const s=steer(),la=lat();G.vx+=(s*la-G.vx)*Math.min(1,dt*7);G.px+=G.vx*dt;{const sv=steerV();G.vy+=(sv*38-G.vy)*Math.min(1,dt*5);G.dy+=G.vy*dt;const lo=groundY(G.px,PZ)+2.5-G.py;if(G.dy<lo){if(!G.god){G.dy=lo;crash()}else{G.dy=lo;G.vy=Math.max(0,G.vy)}}}
     G.roll+=((-G.vx/la)*.85-G.roll)*Math.min(1,dt*8);
     if(G.phase==='clear'||G.phase==='rain'){G.since+=v*dt;G.next=Math.max(G.v*.5,Math.max(80,190-G.dist/90));if(G.since>=G.next){G.since=0;spawn()}}
     phaseStep();hud()}
