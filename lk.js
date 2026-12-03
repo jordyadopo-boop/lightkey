@@ -131,7 +131,7 @@ function bgVideo(){if(document.getElementById('bgvid'))return;const d=document.c
 function page(o){
   applyTheme();
   document.body.classList.add('game');
-  if(o.world!==false&&root.classList.contains('sky'))bgVideo();
+  if(o.world!==false)bgVideo();
   const wv=k=>window.LKWorld&&LKWorld.speed(k);
   const hud=(o.hud||[]).map(([id,l,cls])=>`<span class="chip ${cls||''}">${l?`<span>${l}</span> `:''}<b id="h_${id}">–</b></span>`).join('');
   document.body.insertAdjacentHTML('afterbegin',`<div class="gpage">

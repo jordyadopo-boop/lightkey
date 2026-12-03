@@ -26,13 +26,12 @@
 }
 *{box-sizing:border-box}
 #bgv{display:none}
-html.sky #bgv{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
-html.sky body{background:none;background-color:var(--bg)}
-html.sky>body::before{display:block;z-index:-1;background:linear-gradient(180deg,rgba(43,22,34,.5),rgba(43,22,34,.2) 35%,rgba(43,22,34,.55));mask-image:none}
-@media (prefers-reduced-motion:reduce){html.sky #bgv{display:none}html.sky body{background:url(assets/sky.jpg) center/cover fixed}}
-html.sky .glass{background:rgba(43,22,34,.62);backdrop-filter:blur(8px)}
-html.sky .hero h1,html.sky .hero p,html.sky .eyebrow{text-shadow:0 2px 14px rgba(43,22,34,.55)}
-html.sky body::after{display:none}
+html #bgv{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+html body{background:none;background-color:var(--bg)}
+html>body::before{display:block;z-index:-1;background:linear-gradient(180deg,rgba(43,22,34,.5),rgba(43,22,34,.2) 35%,rgba(43,22,34,.55));mask-image:none}
+html .glass{background:rgba(43,22,34,.62);backdrop-filter:blur(8px)}
+html .hero h1,html .hero p,html .eyebrow{text-shadow:0 2px 14px rgba(43,22,34,.55)}
+html body::after{display:none}
 html.sky{color-scheme:dark}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}

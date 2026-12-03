@@ -17,7 +17,7 @@ html.sky{color-scheme:dark}
 #world{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
 #bgvid{position:fixed;inset:0;z-index:-1;pointer-events:none}#bgvid video{width:100%;height:100%;object-fit:cover;display:block}
 #bgvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,22,34,.45),rgba(43,22,34,.2) 35%,rgba(43,22,34,.5))}
-@media (prefers-reduced-motion:reduce){#bgvid video{display:none}#bgvid{background:url(assets/sky.jpg) center/cover}}
+
 html.world body{background:var(--bg)}
 html.world .gstage{background:rgba(var(--surf-rgb),.2);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 html.world .gstage .overlay .card{background:rgba(var(--surf-rgb),.72)}
