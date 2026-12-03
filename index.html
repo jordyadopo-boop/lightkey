@@ -26,16 +26,12 @@
 }
 *{box-sizing:border-box}
 #bgv{display:none}
-html.sky body{background:url(assets/sky.jpg) center/cover fixed;background-color:var(--bg)}
-html.world body{background:var(--bg)}
-#world{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none}
-html.sky>body::before{display:block;z-index:-1;background:linear-gradient(180deg,rgba(43,22,34,.5),rgba(43,22,34,.18) 30%,rgba(43,22,34,.3) 60%,rgba(43,22,34,.62));mask-image:none}
+html.sky #bgv{display:block;position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+html.sky body{background:none;background-color:var(--bg)}
+html.sky>body::before{display:block;z-index:-1;background:linear-gradient(180deg,rgba(43,22,34,.5),rgba(43,22,34,.2) 35%,rgba(43,22,34,.55));mask-image:none}
+@media (prefers-reduced-motion:reduce){html.sky #bgv{display:none}html.sky body{background:url(assets/sky.jpg) center/cover fixed}}
 html.sky .glass{background:rgba(43,22,34,.62);backdrop-filter:blur(8px)}
 html.sky .hero h1,html.sky .hero p,html.sky .eyebrow{text-shadow:0 2px 14px rgba(43,22,34,.55)}
-.prev{position:relative;grid-column:1/-1;border-radius:16px;overflow:hidden;aspect-ratio:16/9}
-html.sky .prev #bgv{display:block;width:100%;height:100%;object-fit:cover}
-.prev span{position:absolute;left:12px;bottom:10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(43,22,34,.7)}
-html:not(.sky) .prev{display:none}
 html.sky body::after{display:none}
 html.sky{color-scheme:dark}
 [hidden]{display:none!important}
@@ -204,6 +200,7 @@ section{padding-block:34px}
     </nav>
   </div>
 </header>
+<video id="bgv" autoplay muted loop playsinline preload="auto" poster="assets/sky.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video>
 <main>
 <div class="wrap hero">
   <div>
@@ -213,7 +210,6 @@ section{padding-block:34px}
     <div class="cta"><a class="btn primary" href="avion.html">Lancer Avion <span class="kbd">Entrée</span></a><a class="btn" href="#jeux">Voir les jeux</a></div>
   </div>
   <div class="records">
-    <div class="prev glass"><video id="bgv" autoplay muted loop playsinline preload="auto" poster="assets/sky.jpg" aria-hidden="true"><source src="assets/bg.mp4" type="video/mp4"></video><span>Avion · aperçu</span></div>
     <div class="rec glass"><div class="k">Laser · record</div><div class="v" id="rScore">0</div></div>
     <div class="rec glass"><div class="k">Course · vitesse</div><div class="v"><span id="rWpm">0</span><small>MPM</small></div></div>
     <div class="rec glass"><div class="k">Réflexe · repos</div><div class="v"><span id="rMs">–</span><small>ms</small></div></div>
@@ -314,7 +310,6 @@ section{padding-block:34px}
 <footer class="wrap">LightKey · espace perso. Rien n'est envoyé : scores et réglages restent sur cet ordinateur.</footer>
 
 <script src="lk.js"></script>
-<script>addEventListener('DOMContentLoaded',()=>{if(document.documentElement.classList.contains('sky')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const w=document.createElement('script');w.src='world.js';document.head.appendChild(w)}})</script>
 <script>
 (()=>{
 'use strict';

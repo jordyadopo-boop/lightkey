@@ -15,6 +15,9 @@
 html.sky body::before,html.sky body::after{display:none}
 html.sky{color-scheme:dark}
 #world{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+#bgvid{position:fixed;inset:0;z-index:-1;pointer-events:none}#bgvid video{width:100%;height:100%;object-fit:cover;display:block}
+#bgvid::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,22,34,.45),rgba(43,22,34,.2) 35%,rgba(43,22,34,.5))}
+@media (prefers-reduced-motion:reduce){#bgvid video{display:none}#bgvid{background:url(assets/sky.jpg) center/cover}}
 html.world body{background:var(--bg)}
 html.world .gstage{background:rgba(var(--surf-rgb),.2);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 html.world .gstage .overlay .card{background:rgba(var(--surf-rgb),.72)}
@@ -74,10 +77,10 @@ select option{background:var(--bg);color:var(--text)}
 .switch:checked::after{left:19px;background:var(--bg)}
 
 /* clavier guide / carte des fautes */
-.vkb .row{display:flex;gap:5px;justify-content:center;margin-top:5px}
-.key{font-family:var(--f-mono);min-width:34px;height:34px;display:grid;place-items:center;border-radius:7px;border:1px solid var(--line);background:rgba(var(--surf-rgb),.5);font-size:13px;text-transform:uppercase;transition:background .08s,transform .08s;position:relative}
+.vkb .row{display:flex;gap:clamp(5px,.6vw,8px);justify-content:center;margin-top:clamp(5px,.6vw,8px)}
+.key{font-family:var(--f-mono);min-width:clamp(34px,4.4vw,60px);height:clamp(34px,4.4vw,60px);display:grid;place-items:center;border-radius:clamp(7px,.8vw,11px);border:1px solid var(--line);background:rgba(var(--surf-rgb),.5);font-size:clamp(13px,1.45vw,20px);text-transform:uppercase;transition:background .08s,transform .08s;position:relative}
 .key.next{background:var(--accent);color:#000;box-shadow:0 0 16px var(--accent);border-color:var(--accent);transform:translateY(-2px)}
-.key.space{min-width:220px}
+.key.space{min-width:clamp(220px,30vw,400px)}
 .key.press{transform:translateY(1px);filter:brightness(1.6)}
 .key.bump::after{content:"";position:absolute;bottom:4px;width:8px;height:2px;border-radius:1px;background:currentColor;opacity:.6}
 

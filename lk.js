@@ -125,10 +125,13 @@ function seg(el,opts,get,set){
 
 /* ---------- coquille d'une page de jeu ---------- */
 function isFormEl(t){return t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tagName==='TEXTAREA')}
+function bgVideo(){if(document.getElementById('bgvid'))return;const d=document.createElement('div');d.id='bgvid';d.setAttribute('aria-hidden','true');
+  d.innerHTML='<video autoplay muted loop playsinline preload="auto" poster="assets/sky.jpg"><source src="assets/bg.mp4" type="video/mp4"></video>';
+  document.body.prepend(d);root.classList.add('world');const v=d.firstChild;v.muted=true;const pl=v.play();pl&&pl.catch(()=>{})}
 function page(o){
   applyTheme();
   document.body.classList.add('game');
-  if(o.world!==false&&root.classList.contains('sky')){const ws=document.createElement('script');ws.src='world.js';document.head.appendChild(ws)}
+  if(o.world!==false&&root.classList.contains('sky'))bgVideo();
   const wv=k=>window.LKWorld&&LKWorld.speed(k);
   const hud=(o.hud||[]).map(([id,l,cls])=>`<span class="chip ${cls||''}">${l?`<span>${l}</span> `:''}<b id="h_${id}">–</b></span>`).join('');
   document.body.insertAdjacentHTML('afterbegin',`<div class="gpage">
