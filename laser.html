@@ -67,6 +67,7 @@ function fire(w){
 function lose(w){
   w.dead=true;boom(w.x,dangerY(),C.danger,26);G.shake=.35;L.beep(110,.25,'sawtooth',.06);
   if(G.target===w)G.target=null;G.combo=1;
+  window.LKWorld&&LKWorld.hit();
   if(G.lives!==Infinity&&--G.lives<=0)return over();
   hud();
 }
@@ -79,7 +80,7 @@ function key(e){
     w.typed++;G.ok++;G.chars++;L.recordKey(exp,true,G.sess);w.hit=.12;fire(w);
     L.beep(520+w.typed*40,.03,'square',.025);
     if(w.typed>=w.text.length){
-      w.dead=true;G.killed++;G.score+=Math.round(w.text.length*10*G.combo*(1+G.lvl*.1));
+      w.dead=true;G.killed++;window.LKWorld&&LKWorld.pulse();G.score+=Math.round(w.text.length*10*G.combo*(1+G.lvl*.1));
       G.combo=Math.min(G.combo+1,20);G.maxCombo=Math.max(G.maxCombo,G.combo);
       boom(w.x,w.y,C.acc,22);boom(w.x,w.y,C.acc2,10);L.beep(880,.08,'triangle',.05);
       G.target=null;G.chars++;
@@ -109,7 +110,7 @@ function over(){
     wk.length?'Touches à travailler : '+wk.map(([k])=>`<span class="kbd">${L.esc(k)}</span>`).join(' '):'Aucune faute. Propre.');
 }
 function update(dt){
-  G.t+=dt;G.lvl=1+G.t/12;G.spawnT-=dt;
+  G.t+=dt;G.lvl=1+G.t/12;window.LKWorld&&LKWorld.speed(Math.min(2.4,.8+G.lvl*.1));G.spawnT-=dt;
   const interval=Math.max(.12,2.3*Math.pow(.92,G.lvl-1))/(S.speed/100),maxOn=3+Math.floor(G.lvl/2);
   if(G.spawnT<=0){if(G.words.length<maxOn)spawn();G.spawnT=interval*(.75+Math.random()*.5)}
   const dy=dangerY();
@@ -157,10 +158,11 @@ function drawShooter(){
 }
 function draw(dt){
   ctx.clearRect(0,0,W,H);
-  let fa=S.field/100;if(S.surface==='opaque')fa=1;if(S.surface==='transparent')fa=0;
+  let fa=S.field/100;if(S.surface==='opaque')fa=1;if(S.surface==='transparent')fa=0;const wld=document.documentElement.classList.contains('world');if(wld)fa=Math.min(fa,.16);
   if(fa>.001){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,rgba(C.bg,fa));g.addColorStop(1,rgba(C.bg2,fa));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
   ctx.save();if(G&&G.shake>0)ctx.translate((Math.random()-.5)*10*G.shake,(Math.random()-.5)*10*G.shake);
   const play=sh.state==='play';
+  if(!wld){
   for(const s of stars){if(play)s.y=(s.y+s.v*dt*(1+G.lvl*.08))%1;ctx.fillStyle=rgba(C.text,.25+s.s*.2);ctx.fillRect(s.x*W,s.y*H,s.s,s.s)}
   const hz=H*.42,vx=W/2,off=(performance.now()/1000*(G&&play?.6+G.lvl*.05:.25))%1;
   const hg=ctx.createLinearGradient(0,hz,0,H);hg.addColorStop(0,rgba(C.acc2,0));hg.addColorStop(1,rgba(C.acc2,.1));ctx.fillStyle=hg;ctx.fillRect(0,hz,W,H-hz);
@@ -168,6 +170,7 @@ function draw(dt){
   for(let i=-14;i<=14;i++){ctx.strokeStyle=rgba(C.acc,.1);ctx.beginPath();ctx.moveTo(vx+i*6,hz);ctx.lineTo(vx+i*W/9,H);ctx.stroke()}
   for(let k=0;k<14;k++){const z=(k+off)/14,y=hz+(H-hz)*z*z;ctx.strokeStyle=rgba(C.acc,.04+.16*z);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
   ctx.strokeStyle=rgba(C.acc2,.35);glow(C.acc2,12);ctx.beginPath();ctx.moveTo(0,hz);ctx.lineTo(W,hz);ctx.stroke();ctx.shadowBlur=0;
+  }
   const dy=dangerY();
   ctx.strokeStyle=C.danger;ctx.lineWidth=2;ctx.setLineDash([10,7]);ctx.lineDashOffset=-(performance.now()/40)%17;
   glow(C.danger,10);ctx.beginPath();ctx.moveTo(0,dy);ctx.lineTo(W,dy);ctx.stroke();ctx.setLineDash([]);ctx.shadowBlur=0;

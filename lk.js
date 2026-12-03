@@ -128,6 +128,8 @@ function isFormEl(t){return t&&(t.tagName==='INPUT'||t.tagName==='SELECT'||t.tag
 function page(o){
   applyTheme();
   document.body.classList.add('game');
+  if(o.world!==false&&root.classList.contains('sky')){const ws=document.createElement('script');ws.src='world.js';document.head.appendChild(ws)}
+  const wv=k=>window.LKWorld&&LKWorld.speed(k);
   const hud=(o.hud||[]).map(([id,l,cls])=>`<span class="chip ${cls||''}">${l?`<span>${l}</span> `:''}<b id="h_${id}">–</b></span>`).join('');
   document.body.insertAdjacentHTML('afterbegin',`<div class="gpage">
 <header class="gbar glass"><a class="btn sm" href="index.html">← Accueil</a><span class="gtitle">${o.title}</span><div class="hud">${hud}</div><button class="btn sm" id="btnPause" type="button">Pause <span class="kbd">Échap</span></button></header>
@@ -144,11 +146,11 @@ function page(o){
   const show=id=>['ovStart','ovPause','ovOver'].forEach(x=>$(x).hidden=x!==id);
   const blur=()=>{if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()};
   sh.now=()=>sh.clock+(sh.state==='play'?performance.now()-sh._t:0);
-  sh.start=()=>{sh.clock=0;sh._t=performance.now();sh.state='play';show(null);blur();$('btnPause').disabled=false;o.start()};
-  sh.pause=()=>{if(sh.state!=='play')return;sh.clock=sh.now();sh.state='pause';show('ovPause');o.pause&&o.pause()};
-  sh.resume=()=>{if(sh.state!=='pause')return;sh._t=performance.now();sh.state='play';show(null);blur();o.resume&&o.resume()};
-  sh.options=()=>{sh.state='idle';show('ovStart');kb.next(null);o.idle&&o.idle()};
-  sh.end=(title,items,note)=>{if(sh.state==='over')return;sh.clock=sh.now();sh.state='over';kb.next(null);$('btnPause').disabled=true;
+  sh.start=()=>{sh.clock=0;sh._t=performance.now();sh.state='play';show(null);blur();$('btnPause').disabled=false;wv(1);o.start()};
+  sh.pause=()=>{if(sh.state!=='play')return;sh.clock=sh.now();sh.state='pause';show('ovPause');wv(.12);o.pause&&o.pause()};
+  sh.resume=()=>{if(sh.state!=='pause')return;sh._t=performance.now();sh.state='play';show(null);blur();wv(1);o.resume&&o.resume()};
+  sh.options=()=>{sh.state='idle';show('ovStart');kb.next(null);wv(.35);o.idle&&o.idle()};
+  sh.end=(title,items,note)=>{if(sh.state==='over')return;sh.clock=sh.now();sh.state='over';kb.next(null);wv(.25);$('btnPause').disabled=true;
     $('overTitle').textContent=title;$('sum').innerHTML=items.map(([v,k])=>`<div><div class="v">${v}</div><div class="k">${k}</div></div>`).join('');$('overNote').innerHTML=note||'';show('ovOver')};
   $('btnStart').onclick=sh.start;$('btnAgain').onclick=sh.start;$('btnRestart').onclick=sh.start;
   $('btnResume').onclick=sh.resume;$('btnOptions').onclick=sh.options;$('btnOptions2').onclick=sh.options;

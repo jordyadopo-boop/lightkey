@@ -51,7 +51,7 @@ function key(e){
     const ms=Math.round(sh.now()-R.t0);R.times.push(ms);R.ok++;R.i++;L.recordKey(exp,true,R.sess);L.beep(600+Math.max(0,800-ms)/2,.03,'triangle',.03);
     $('rms').textContent=ms+' ms';big.classList.remove('bad');big.classList.add('hit');setTimeout(()=>big.classList.remove('hit'),80);
     R.q.shift();R.q.push(pick());if(R.i>=N)return finish();show();
-  }else{R.bad++;L.recordKey(exp,false,R.sess);L.beep(150,.07,'square',.04);big.classList.remove('bad');void big.offsetWidth;big.classList.add('bad')}
+  }else{R.bad++;window.LKWorld&&LKWorld.hit();L.recordKey(exp,false,R.sess);L.beep(150,.07,'square',.04);big.classList.remove('bad');void big.offsetWidth;big.classList.add('bad')}
   hud();
 }
 const avg=()=>R.times.length?Math.round(R.times.reduce((a,b)=>a+b,0)/R.times.length):0;

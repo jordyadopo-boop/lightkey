@@ -20,7 +20,7 @@
 (()=>{
 'use strict';
 const L=LK,S=L.S,$=L.$,g=L.store.games.avion;
-const sh=L.page({title:'AVION',
+const sh=L.page({title:'AVION',world:false,
   content:'<canvas id="gl"></canvas><div class="hurt" id="hurt"></div>',
   hud:[['score','Score'],['vit','Vitesse'],['wpm','MPM'],['acc','Préc.'],['combo',''],['lives','','lives'],['best','Record']],
   intro:"Ton avion survole des forêts d'automne et des lacs turquoise. Des avions ennemis arrivent de toutes les directions, chacun porte un mot. Finis d'écrire le mot ou la phrase au-dessus de lui : ton avion tire et l'ennemi explose. Pilote ton avion à la souris pour esquiver les rafales. Quand un ennemi verrouille sa cible, sa lueur rougit et il bipe : abats-le ou esquive, chaque rafale reçue te coûte un bouclier. Il n'y a pas de niveaux : la vitesse augmente sans fin.",

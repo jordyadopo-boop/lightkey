@@ -55,11 +55,11 @@ function key(e){
   if(L.eq(exp,e.key)){
     M.typed+=exp;M.ok++;L.recordKey(exp,true,M.sess);L.beep(500+M.typed.length*50,.03,'triangle',.03);slots();
     if(M.typed.length===M.word.length){
-      M.score+=M.word.length;M.streak++;if(M.streak%2===0)M.len=Math.min(14,M.len+1);
+      M.score+=M.word.length;window.LKWorld&&LKWorld.pulse();M.streak++;if(M.streak%2===0)M.len=Math.min(14,M.len+1);
       M.phase='wait';$('mmsg').textContent='Parfait !';L.beep(880,.1,'triangle',.05);hud();setTimeout(()=>sh.state!=='over'&&next(),550);
     }
   }else{
-    M.bad++;M.lives--;M.streak=0;L.recordKey(exp,false,M.sess);L.beep(130,.2,'sawtooth',.05);
+    M.bad++;M.lives--;window.LKWorld&&LKWorld.hit();M.streak=0;L.recordKey(exp,false,M.sess);L.beep(130,.2,'sawtooth',.05);
     const sl=$('mslots').children[M.typed.length];if(sl){sl.className='ko';sl.textContent=exp}
     $('mword').textContent=M.word;$('mword').classList.remove('gone');$('mmsg').textContent='C’était :';M.phase='wait';hud();
     if(M.lives<=0)return setTimeout(finish,900);

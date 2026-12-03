@@ -14,6 +14,17 @@
 *{box-sizing:border-box}
 html.sky body::before,html.sky body::after{display:none}
 html.sky{color-scheme:dark}
+#world{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+html.world body{background:var(--bg)}
+html.world .gstage{background:rgba(var(--surf-rgb),.2);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+html.world .gstage .overlay .card{background:rgba(var(--surf-rgb),.72)}
+/* Monde d'automne : plaques lisibles au-dessus du ciel */
+html.world .cbox{background:rgba(var(--surf-rgb),.66);box-shadow:0 0 0 22px rgba(var(--surf-rgb),.66),0 30px 60px -20px rgba(43,22,34,.6);border-radius:6px}
+html.world .timer,html.world .speed,html.world .rank,html.world .mmsg,html.world .rms{background:rgba(var(--surf-rgb),.62);padding:4px 16px;border-radius:12px;backdrop-filter:blur(8px)}
+html.world .nwrap::before{content:"";position:absolute;left:0;right:0;top:50%;height:clamp(76px,8vw,100px);translate:0 -50%;background:rgba(var(--surf-rgb),.66);backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+html.world .mwrap::before,html.world .rwrap::before{content:"";position:absolute;width:min(760px,92%);height:min(420px,86%);left:50%;top:50%;translate:-50% -50%;border-radius:26px;background:rgba(var(--surf-rgb),.6);backdrop-filter:blur(10px);border:1px solid var(--line);box-shadow:0 30px 70px -24px rgba(43,22,34,.7)}
+html.world .mwrap>*,html.world .rwrap>*{position:relative}
+
 [hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--f-body);font-size:15px;line-height:1.55;color:var(--text);min-height:100vh;background-color:var(--bg);

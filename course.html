@@ -64,7 +64,7 @@ function key(e){
 const el=()=>T&&T.started?sh.now()/1000:0;
 const wpm=()=>{const t=el();return t>1?Math.round(T.ok/5/(t/60)):0};
 const acc=()=>{const n=T.ok+T.bad;return n?Math.round(T.ok/n*100):100};
-function hud(){if(!T)return;$('h_wpm').textContent=wpm();$('h_acc').textContent=acc()+'%';$('h_err').textContent=T.bad;$('h_best').textContent=g.best}
+function hud(){if(!T)return;if(window.LKWorld&&LK.S&&T.ok>5)LKWorld.speed(Math.min(2.4,.5+wpm()/45));$('h_wpm').textContent=wpm();$('h_acc').textContent=acc()+'%';$('h_err').textContent=T.bad;$('h_best').textContent=g.best}
 function tick(){
   if(sh.state==='play'&&T){
     const left=Math.max(0,S.courseDur-el());$('timer').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/S.courseDur})`;
