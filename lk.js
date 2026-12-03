@@ -16,8 +16,8 @@ const PRESETS={
   rouge:{n:'Laser rouge',bg:'#000000',bg2:'#1a0303',surf:'#130606',text:'#ffeeee',muted:'#b38a8a',acc:'#ff2a3d',acc2:'#ff9a2e',danger:'#ffe03d'},
 };
 const DEF={preset:'blanc',colors:null,surface:'translucide',alpha:55,blur:14,field:60,scale:100,speed:100,adapt:true,accents:true,kb:true,sound:true,src:'fr',mode:'survie',layout:'azerty',
-  shooter:'tourelle',courseDur:60,courseSrc:'fr',reflexSet:'home',memSrc:'mots'};
-const GDEF={course:{best:0,bestAcc:0,games:0},reflexe:{best:{},games:0},memoire:{best:0,games:0}};
+  shooter:'tourelle',courseDur:60,courseSrc:'fr',reflexSet:'home',memSrc:'mots',nivMode:'test',nivSrc:'fr'};
+const GDEF={course:{best:0,bestAcc:0,games:0},reflexe:{best:{},games:0},memoire:{best:0,games:0},niveau:{best:0,bestInf:0,games:0}};
 let store={settings:{...DEF},bgimg:null,records:{score:0,wpm:0,lvl:0,games:0},history:[],keys:{},games:JSON.parse(JSON.stringify(GDEF)),log:[]};
 try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);store={...store,...o,settings:{...DEF,...(o.settings||{})},games:{...JSON.parse(JSON.stringify(GDEF)),...(o.games||{})}}}}catch(e){}
 const S=store.settings;

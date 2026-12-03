@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Niveau — LightKey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lk.css">
+<style>
+.nwrap{position:absolute;inset:0;overflow:hidden}
+.ribbon{position:absolute;left:0;top:50%;white-space:pre;font-family:var(--f-mono);font-size:clamp(28px,3.6vw,44px);line-height:1;translate:0 -50%;will-change:transform}
+.ribbon span{color:var(--muted);opacity:.6}
+.ribbon span.ok{color:var(--text);opacity:.35}
+.ribbon span.fix{color:var(--danger);opacity:.5}
+.ribbon span.cur{opacity:1;color:var(--text);box-shadow:inset 0 -4px 0 var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);text-shadow:0 0 12px var(--accent)}
+.ribbon span.err{background:color-mix(in srgb,var(--danger) 50%,transparent)!important}
+.dline{position:absolute;top:18%;bottom:18%;width:2px;background:var(--danger);box-shadow:0 0 16px var(--danger)}
+.dzone{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--danger) 22%,transparent),transparent)}
+.nwrap.hurt .dzone{background:color-mix(in srgb,var(--danger) 40%,transparent)}
+.speed{position:absolute;top:16px;left:50%;transform:translateX(-50%);text-align:center;font-family:var(--f-ui);color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.speed b{display:block;font-family:var(--f-display);font-size:44px;color:var(--text);text-shadow:0 0 20px var(--accent);letter-spacing:0;font-variant-numeric:tabular-nums}
+.rank{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-family:var(--f-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);text-shadow:0 0 12px var(--accent)}
+.ntime{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);box-shadow:0 0 14px var(--accent);transform-origin:left}
+.ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;font-size:12px}
+.ranks div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;color:var(--muted)}
+.ranks div.me{border-color:var(--accent);color:var(--text);box-shadow:0 0 14px -4px var(--accent)}
+.ranks b{display:block;color:var(--text);font-family:var(--f-ui)}
+</style>
+</head>
+<body>
+<script src="lk.js"></script>
+<script>
+(()=>{
+'use strict';
+const L=LK,S=L.S,$=L.$,g=L.store.games.niveau,DUR=120,V0=12,VMAX=150;
+const RANKS=[[0,'Débutant'],[20,'Apprenti'],[30,'Initié'],[40,'Intermédiaire'],[55,'Confirmé'],[70,'Avancé'],[90,'Expert'],[110,'Maître'],[135,'Légende']];
+const rankOf=v=>RANKS.filter(r=>v>=r[0]).pop();
+const sh=L.page({title:'NIVEAU',
+  content:'<div class="nwrap" id="nw"><div class="dzone" id="dz"></div><div class="dline" id="dl"></div><div class="speed">Vitesse du ruban<b id="vNow">0</b>MPM</div><div class="ribbon" id="rb"></div><div class="rank" id="rk"></div><div class="ntime" id="nt"></div></div>',
+  hud:[['wpm','Ta vitesse'],['acc','Préc.'],['time','Temps'],['lives','','lives'],['best','Record']],
+  intro:`Le texte défile vers la ligne rouge et accélère sans arrêt. Tape sans t'arrêter pour rester devant. Si la lettre à taper touche la ligne, tu perds un bouclier (3 en tout).<br>Le <b>Test 2 min</b> pousse le ruban de ${V0} à ${VMAX} MPM et te donne ton rang. En <b>Infini</b>, la vitesse ne cesse jamais de monter.`,
+  opts:`<div><div class="lbl">Mode</div><div id="segMode"></div></div>
+  <label class="o">Texte <select id="selSrc"><option value="fr">Français</option><option value="en">Anglais</option><option value="code">Code & symboles</option><option value="mix">Mélange</option></select></label>`,
+  start,key});
+L.seg($('segMode'),[['test','Test 2 min'],['infini','Infini']],()=>S.nivMode,v=>{S.nivMode=v;best()});
+$('selSrc').value=S.nivSrc;$('selSrc').onchange=e=>{S.nivSrc=e.target.value;L.save();e.target.blur()};
+const rb=$('rb'),nw=$('nw');let N=null,cw=24,W=0,last=0;
+const rate=()=>(VMAX-V0)/DUR; // MPM gagnés par seconde
+const speedAt=t=>V0+rate()*t;  // sans plafond : en Infini ça monte toujours
+function measure(){const s=document.createElement('span');s.textContent='0000000000';rb.appendChild(s);cw=s.getBoundingClientRect().width/10;s.remove();W=nw.clientWidth;
+  $('dl').style.left=(W*.12)+'px';$('dz').style.width=(W*.12)+'px'}
+new ResizeObserver(measure).observe(document.body);
+function words(n){const a=[];for(let i=0;i<n;i++)a.push(L.genWord(3+L.ri(10),new Set(),S.nivSrc));return a.join(' ')+' '}
+function add(t){const f=document.createDocumentFragment();for(const ch of t){const s=document.createElement('span');s.textContent=ch;f.appendChild(s);N.text+=ch}rb.appendChild(f)}
+function start(){
+  rb.innerHTML='';N={text:'',i:0,ok:0,bad:0,lives:3,scroll:-6,t:0,err:false,sess:{},maxV:V0,grace:0};add(words(30));measure();mark();hud();
+}
+function mark(){const p=rb.querySelector('.cur');if(p)p.classList.remove('cur');const c=rb.children[N.i];if(c)c.classList.add('cur');sh.kb.next(N.text[N.i])}
+function key(e){
+  if(e.key==='Backspace'||!N)return;
+  const exp=N.text[N.i],sp=rb.children[N.i];
+  if(L.eq(exp,e.key)){sp.classList.remove('err');sp.classList.add(N.err?'fix':'ok');N.err=false;N.i++;N.ok++;L.recordKey(exp,true,N.sess);
+    if(N.text.length-N.i<160)add(words(20));mark()}
+  else{N.bad++;N.err=true;L.recordKey(exp,false,N.sess);sp.classList.remove('err');void sp.offsetWidth;sp.classList.add('err');L.beep(160,.05,'square',.03)}
+}
+const x0=()=>W*.5,curX=()=>x0()+(N.i-N.scroll)*cw;
+function step(dt){
+  N.t+=dt;const v=speedAt(N.t);N.maxV=v;
+  N.scroll+=v*5/60*dt;                                  // 1 mot = 5 caractères
+  if(curX()>W*.8)N.scroll=N.i-(W*.3)/cw;                // trop d'avance : on rattrape
+  if(N.grace>0)N.grace-=dt;
+  else if(curX()<W*.12){N.lives--;N.grace=1;N.scroll=N.i-3;L.beep(120,.25,'sawtooth',.05);nw.classList.add('hurt');setTimeout(()=>nw.classList.remove('hurt'),250);
+    if(N.lives<=0)return finish(false)}
+  if(S.nivMode==='test'&&N.t>=DUR)return finish(true);
+}
+function render(){
+  if(!N)return;rb.style.transform=`translateX(${x0()-N.scroll*cw}px)`;
+  const v=speedAt(N.t);$('vNow').textContent=Math.round(v);$('rk').textContent=rankOf(v)[1];
+  $('nt').style.transform=S.nivMode==='test'?`scaleX(${Math.max(0,1-N.t/DUR)})`:'scaleX(0)';
+}
+const wpm=()=>N&&N.t>1?Math.round(N.ok/5/(N.t/60)):0;
+const acc=()=>{const n=N.ok+N.bad;return n?Math.round(N.ok/n*100):100};
+const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function best(){const b=S.nivMode==='test'?g.best:g.bestInf;$('h_best').textContent=b?b+' MPM':'–'}
+function hud(){if(!N)return;$('h_wpm').textContent=wpm()+' MPM';$('h_acc').textContent=acc()+'%';$('h_time').textContent=S.nivMode==='test'?mmss(Math.max(0,DUR-N.t)):mmss(N.t);
+  $('h_lives').textContent='◆'.repeat(N.lives)+'◇'.repeat(3-N.lives);best()}
+function finish(full){
+  const v=Math.round(N.maxV),w=wpm(),a=acc(),k=S.nivMode==='test'?'best':'bestInf',rec=v>g[k];
+  g.games++;if(rec)g[k]=v;L.logGame({game:'niveau',v,wpm:w,acc:a,mode:S.nivMode,score:N.ok});
+  const r=rankOf(v);const n=N;N=null;
+  const grid='<div class="ranks">'+RANKS.map(x=>`<div class="${x===r?'me':''}"><b>${x[1]}</b>${x[0]}+ MPM</div>`).join('')+'</div>';
+  const wk=L.weakList(n.sess,4);
+  sh.end(full?'Test réussi : '+r[1]:'Niveau : '+r[1],[[v+' MPM','Vitesse tenue'],[w,'Ta moyenne MPM'],[a+'%','Précision'],[mmss(n.t),'Durée'],[n.ok,'Caractères'],[g[k]+' MPM','Record']],
+    (wk.length?'Touches à travailler : '+wk.map(([c])=>`<span class="kbd">${L.esc(c)}</span>`).join(' '):'Zéro faute.')+grid);
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(sh.state==='play'&&N){step(dt);if(N){if(Math.floor(N.t*4)!==N.q){N.q=Math.floor(N.t*4);hud()}}}
+  render();requestAnimationFrame(loop)}
+best();requestAnimationFrame(t=>{last=t;loop(t)});
+})();
+</script>
+</body>
+</html>

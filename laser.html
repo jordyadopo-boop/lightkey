@@ -14,7 +14,7 @@
 'use strict';
 const L=LK,S=L.S,store=L.store,$=L.$,rgba=L.rgba;
 const sh=L.page({title:'LASER',content:'<canvas id="cv"></canvas>',
-  hud:[['score','Score'],['lvl','Niv.'],['wpm','MPM'],['acc','Préc.'],['combo',''],['lives','','lives']],
+  hud:[['score','Score'],['lvl','Vitesse'],['wpm','MPM'],['acc','Préc.'],['combo',''],['lives','','lives']],
   intro:'Les mots tombent. Tape-les pour tirer. Ne les laisse pas franchir la ligne rouge.',
   opts:`<div><div class="lbl">Ce qui tire</div><div id="pick"></div></div>
   <label class="o">Mots <select id="selSrc"><option value="fr">Français</option><option value="en">Anglais</option><option value="home">Rangée de repos</option><option value="num">Chiffres</option><option value="code">Code & symboles</option><option value="mix">Mélange</option></select></label>
@@ -50,7 +50,7 @@ function gun(){ // position de la bouche du tireur
 }
 function spawn(){
   const avoid=new Set(G.words.map(w=>w.text[0]));
-  const text=L.genWord(G.lvl,avoid);
+  const text=L.genWord(Math.floor(G.lvl),avoid);
   ctx.font=`500 ${fontPx()}px ${mono}`;
   const w=ctx.measureText(text).width+22;let x,tries=0;
   do{x=w/2+10+Math.random()*Math.max(1,W-w-20);tries++}while(tries<12&&G.words.some(o=>o.y<110&&Math.abs(o.x-x)<(o.w+w)/2+8));
@@ -83,7 +83,7 @@ function key(e){
       G.combo=Math.min(G.combo+1,20);G.maxCombo=Math.max(G.maxCombo,G.combo);
       boom(w.x,w.y,C.acc,22);boom(w.x,w.y,C.acc2,10);L.beep(880,.08,'triangle',.05);
       G.target=null;G.chars++;
-      const nl=1+Math.floor(G.killed/10);if(nl>G.lvl){G.lvl=nl;L.beep(660,.12,'triangle',.05);setTimeout(()=>L.beep(990,.15,'triangle',.05),110)}
+      
     }
   }else miss(exp||ch);
   hud();
@@ -92,7 +92,7 @@ function miss(ch){G.bad++;G.combo=1;L.recordKey(ch,false,G.sess);G.shake=Math.ma
 const wpm=()=>{const m=sh.now()/60000;return m>.03?Math.round(G.chars/5/m):0};
 const acc=()=>{const t=G.ok+G.bad;return t?Math.round(G.ok/t*100):100};
 function hud(){
-  if(!G)return;$('h_score').textContent=L.fmt(G.score);$('h_lvl').textContent=G.lvl;$('h_wpm').textContent=wpm();$('h_acc').textContent=acc()+'%';$('h_combo').textContent='×'+G.combo;
+  if(!G)return;$('h_score').textContent=L.fmt(G.score);$('h_lvl').textContent='×'+(1+(G.lvl-1)*.127).toFixed(2);$('h_wpm').textContent=wpm();$('h_acc').textContent=acc()+'%';$('h_combo').textContent='×'+G.combo;
   $('h_lives').textContent=G.lives===Infinity?'∞ zen':'◆'.repeat(Math.max(0,G.lives))+'◇'.repeat(Math.max(0,3-G.lives));
   sh.kb.next(G.target?G.target.text[G.target.typed]:null);
 }
@@ -100,17 +100,17 @@ function over(){
   const r=store.records,w=wpm(),a=acc();let rec=false;
   if(G.ok+G.bad>0){
     rec=G.score>r.score;
-    store.history.push({d:Date.now(),score:G.score,wpm:w,acc:a,lvl:G.lvl,words:G.killed,src:S.src,mode:S.mode});if(store.history.length>200)store.history.shift();
-    r.games++;r.score=Math.max(r.score,G.score);r.wpm=Math.max(r.wpm,w);r.lvl=Math.max(r.lvl,G.lvl);
-    L.logGame({game:'laser',score:G.score,wpm:w,acc:a,lvl:G.lvl});
+    store.history.push({d:Date.now(),score:G.score,wpm:w,acc:a,lvl:Math.floor(G.lvl),words:G.killed,src:S.src,mode:S.mode});if(store.history.length>200)store.history.shift();
+    r.games++;r.score=Math.max(r.score,G.score);r.wpm=Math.max(r.wpm,w);r.lvl=Math.max(r.lvl,Math.floor(G.lvl));
+    L.logGame({game:'laser',score:G.score,wpm:w,acc:a,lvl:Math.floor(G.lvl)});
   }
   const wk=L.weakList(G.sess,4);
-  sh.end(rec?'Nouveau record !':'Ligne franchie',[[L.fmt(G.score),'Score'],[w,'MPM'],[a+'%','Précision'],[G.lvl,'Niveau'],[G.killed,'Mots'],['×'+G.maxCombo,'Combo max']],
+  sh.end(rec?'Nouveau record !':'Ligne franchie',[[L.fmt(G.score),'Score'],[w,'MPM'],[a+'%','Précision'],['×'+(1+(G.lvl-1)*.127).toFixed(2),'Vitesse atteinte'],[G.killed,'Mots'],['×'+G.maxCombo,'Combo max']],
     wk.length?'Touches à travailler : '+wk.map(([k])=>`<span class="kbd">${L.esc(k)}</span>`).join(' '):'Aucune faute. Propre.');
 }
 function update(dt){
-  G.t+=dt;G.spawnT-=dt;
-  const interval=Math.max(.5,2.3*Math.pow(.92,G.lvl-1))/(S.speed/100),maxOn=3+Math.floor(G.lvl/2);
+  G.t+=dt;G.lvl=1+G.t/12;G.spawnT-=dt;
+  const interval=Math.max(.12,2.3*Math.pow(.92,G.lvl-1))/(S.speed/100),maxOn=3+Math.floor(G.lvl/2);
   if(G.spawnT<=0){if(G.words.length<maxOn)spawn();G.spawnT=interval*(.75+Math.random()*.5)}
   const dy=dangerY();
   for(const w of G.words){if(w.dead)continue;w.y+=w.v*dt*(G.target===w?.55:1);w.x=Math.max(w.w/2+4,Math.min(W-w.w/2-4,w.x+w.dx*dt));if(w.hit>0)w.hit-=dt;if(w.y>dy){lose(w);if(sh.state!=='play')return}}
