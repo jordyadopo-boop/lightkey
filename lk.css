@@ -100,6 +100,7 @@ body.game{height:100vh;overflow:hidden}
 .gstage{position:relative;flex:1;min-height:0;overflow:hidden;padding:0}
 .gstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gpage .vkb{padding:4px 0 2px}
+body.game:not(.playing) .gpage .vkb{display:none}
 .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);z-index:5}
 .overlay .card{width:min(560px,100%);padding:24px 26px}
 .overlay h2{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;text-shadow:0 0 18px var(--accent);font-size:28px;margin:0 0 6px}

@@ -132,7 +132,7 @@ function page(o){
   applyTheme();
   document.body.classList.add('game');
   if(o.world!==false)bgVideo();
-  const wv=k=>window.LKWorld&&LKWorld.speed(k);
+  const wv=k=>{document.body.classList.toggle('playing',k===1);window.LKWorld&&LKWorld.speed(k)};
   const hud=(o.hud||[]).map(([id,l,cls])=>`<span class="chip ${cls||''}">${l?`<span>${l}</span> `:''}<b id="h_${id}">–</b></span>`).join('');
   document.body.insertAdjacentHTML('afterbegin',`<div class="gpage">
 <header class="gbar glass"><a class="btn sm" href="index.html">← Accueil</a><span class="gtitle">${o.title}</span><div class="hud">${hud}</div><button class="btn sm" id="btnPause" type="button">Pause <span class="kbd">Échap</span></button></header>
