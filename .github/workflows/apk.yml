@@ -38,7 +38,8 @@ jobs:
       - name: Clé de signature fixe (mises à jour sans désinstaller)
         env: { KS: '${{ secrets.APK_KEYSTORE }}' }
         run: |
-          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore && echo "clé fixe"; else echo "::warning::secret APK_KEYSTORE absent"; fi
+          mkdir -p ~/.android
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > ~/.android/debug.keystore; else cp android-src/ttl.keystore ~/.android/debug.keystore; fi
       - name: Build
         working-directory: app/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
