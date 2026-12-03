@@ -28,10 +28,17 @@ body.playing .gbar>a.btn,body.playing .gbar .gtitle{opacity:0;pointer-events:non
 .msg.on{animation:msg 3.4s forwards}
 @keyframes msg{0%{opacity:0;transform:translate(-50%,8px)}12%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .shot{margin-left:auto;margin-right:6px}.snapfx{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}.snapfx.on{animation:snap .45s}@keyframes snap{0%{opacity:.75}100%{opacity:0}}
+.veil{position:absolute;inset:0;background:radial-gradient(circle,rgba(200,198,210,.82),rgba(150,148,165,.95));opacity:0;pointer-events:none;z-index:3}
+.rot{display:none;position:fixed;inset:0;z-index:20;background:#2a1e2a;color:#fff6ee;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-family:var(--f-display);font-size:18px;text-align:center;padding:24px}
+.rot i{font-style:normal;font-size:52px;display:inline-block;animation:rot 1.8s ease-in-out infinite}@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){.rot{display:flex}}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-family:var(--f-ui);text-align:center;padding:20px}
 .apk{display:inline-flex;margin-top:4px}
 body.app .apk{display:none}
-@media (max-height:520px){.dist{top:52px}.gbar{padding:4px 8px!important}.gbar .hud .chip:nth-child(n+2){display:none}.overlay .card{padding:14px 18px!important;max-height:calc(100% - 16px);overflow:auto}.overlay .card p{font-size:13px;margin:6px 0}}
+@media (max-height:520px){.dist{top:50px;font-size:30px}.gbar .gtitle,.gbar .chip:first-child{display:none!important}
+.overlay{padding:54px 12px 8px!important;align-items:center}.overlay .card{max-height:calc(100dvh - 64px);overflow:auto;padding:12px 20px!important;max-width:620px}
+.overlay .card h2{font-size:22px!important;margin:0 0 4px!important}.overlay .card p{font-size:13px!important;line-height:1.4!important;margin:0 0 8px!important}
+.overlay .cta{margin-top:6px!important}.overlay .btn{padding:8px 16px!important;font-size:13px!important}.sumgrid{gap:6px!important}.sumgrid *{font-size:12px}.gbar{padding:4px 8px!important}.gbar .hud .chip:nth-child(n+2){display:none}.overlay .card{padding:14px 18px!important;max-height:calc(100% - 16px);overflow:auto}.overlay .card p{font-size:13px;margin:6px 0}}
 </style>
 </head>
 <body>
@@ -45,9 +52,9 @@ const g=L.store.games.tothelight||(L.store.games.tothelight={best:0,games:0});
 const APP=/[?&]app=1/.test(location.search)||!!window.Capacitor;
 if(APP)document.body.classList.add('app');
 const sh=L.page({title:'TO THE LIGHT',world:false,kb:false,
-  content:'<canvas id="gl"></canvas><div class="hurt" id="hurt"></div><div class="dist" id="dist">0<small>m</small></div><div class="msg" id="msg"></div><div class="snapfx" id="snapfx"></div><div class="tpad" id="padL">‹</div><div class="tpad" id="padR">›</div>',
+  content:'<canvas id="gl"></canvas><div class="hurt" id="hurt"></div><div class="dist" id="dist">0<small>m</small></div><div class="msg" id="msg"></div><div class="snapfx" id="snapfx"></div><div class="veil" id="veil"></div><div class="rot"><i>📱</i>Tourne ton téléphone<br>en mode paysage</div><div class="tpad" id="padL">‹</div><div class="tpad" id="padR">›</div>',
   hud:[['vit','Vitesse'],['best','Record']],
-  intro:"Vole vers la lumière au-dessus des forêts d'automne. Dirige ton avion avec les flèches <span class=\"kbd\">←</span> et <span class=\"kbd\">→</span> uniquement. Sur téléphone, touche la moitié gauche ou droite de l'écran. Évite les montagnes, les arbres géants, les montgolfières, les grands oiseaux, les avions de ligne et les nuages d'orage. Par moments, l'orage te force à voler bas, sous la pluie, entre les arbres. La vitesse augmente sans fin et ton score est la distance parcourue. Un seul choc et c'est fini. Touche <span class=\"kbd\">C</span> ou 📷 pour une capture d'écran.<br><a class=\"btn sm apk\" href=\"https://github.com/jordyadopo-boop/lightkey/releases/download/tothelight-apk/ToTheLight.apk\">Télécharger l'APK Android</a>",
+  intro:"Vole vers la lumière. Dirige l'avion avec <span class=\"kbd\">←</span> <span class=\"kbd\">→</span>, ou touche la moitié gauche ou droite de l'écran. Évite montagnes, arbres, montgolfières, oiseaux et avions ; les nuages se traversent. L'orage t'oblige parfois à voler bas sous la pluie. La vitesse monte sans fin, ton score est la distance. Un seul choc et c'est fini. Capture d'écran : <span class=\"kbd\">C</span> ou 📷.<br><a class=\"btn sm apk\" href=\"https://github.com/jordyadopo-boop/lightkey/releases/download/tothelight-apk/ToTheLight.apk\">Télécharger l'APK Android</a>",
   start,key(){}});
 $('h_best').textContent=L.fmt(g.best)+' m';
 $('btnPause').insertAdjacentHTML('beforebegin','<button class="btn sm shot" id="btnShot" type="button" title="Capture d\'écran">📷 <span class="kbd">C</span></button>');
@@ -181,10 +188,26 @@ function mtn(g,cols,x,rp,big,dz=0){const py=G.pyT,top=py+(big?rnd(70,210):rnd(35
   if(H>170){const s=.26;g.add(mesh(GEO.cone,MAT.snow,x,TER_Y+H*(1-s/2)+.3,dz,R*s*1.08,H*s,R*s*1.08))}
   cols.push({t:'k',x,dz,R:R*.9,H,b:TER_Y,rp})}
 /* arbre géant : tronc + trois étages de cône */
-function tree(g,cols,x,rp,dz=0){const py=G.pyT,yt=py+rnd(25,55),yb=Math.max(TER_Y+6,py-rnd(25,45)),Hc=yt-yb,Rc=rp*Hc/(yt-py),rt=Math.max(1.5,Rc*.16),mat=pick(MAT.tree);
-  const th=yb+Hc*.15-TER_Y;g.add(mesh(GEO.cyl,MAT.trunk,x,TER_Y+th/2,dz,rt,th,rt));
-  for(let k=0;k<3;k++){const y0=yb+k*Hc*.27,h=k<2?Hc*.46:Hc-y0+yb,rr=Rc*(1-(y0-yb)/Hc)*(k?1.05:1);const c=mesh(GEO.cone,mat,x,y0+h/2,dz,rr,h,rr);c.rotation.y=Math.random()*6;g.add(c)}
+function blobG(){const geo=new T.IcosahedronBufferGeometry(1,1),p=geo.attributes.position,f=(x,y,z)=>{const q=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return q-Math.floor(q)};
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=.78+f(x,y,z)*.4;p.setXYZ(i,x*k,y*k,z*k)}geo.computeVertexNormals();return geo}
+const BLOB=[blobG(),blobG(),blobG()],BIRCH=LM(0xeee6dc,0x181414,1),LEAF=[LM(0xe8a23a,0,1),LM(0xc8582e,0,1),LM(0x9a3a2e,0,1),LM(0x6a8a3a,0,1),LM(0xd88a2a,0,1),LM(0x4e7a44,0,1)];
+function trunk(g,x,dz,top,rt,mat){const h=top-TER_Y;g.add(mesh(GEO.cyl,mat||MAT.trunk,x,TER_Y+h/2,dz,rt,h,rt))}
+/* sapin : 3 à 5 étages, élancé ou trapu */
+function fir(g,cols,x,rp,dz){const py=G.pyT,yt=py+rnd(22,60),yb=Math.max(TER_Y+6,py-rnd(22,48)),Hc=yt-yb,Rc=rp*Hc/(yt-py),rt=Math.max(1.4,Rc*rnd(.12,.18)),mat=pick(MAT.tree),n=3+Math.floor(Math.random()*3);
+  trunk(g,x,dz,yb+Hc*.15,rt);
+  for(let k=0;k<n;k++){const y0=yb+k*Hc/(n+.6),h=Math.min(Hc*rnd(.36,.5),yt-y0),rr=Rc*(1-(y0-yb)/Hc)*rnd(.95,1.1);const c=mesh(GEO.cone,mat,x,y0+h/2,dz,rr,h,rr);c.rotation.y=Math.random()*6;g.add(c)}
   cols.push({t:'t',x,dz,Rc:Rc*.85,yb,yt,rt:rt+.3,rp})}
+/* feuillus : houppier ovoïde fait de plusieurs boules irrégulières */
+function leafy(g,cols,x,rp,dz,kind){const py=G.pyT,pop=kind==='poplar',bir=kind==='birch',ry=pop?rnd(30,46):bir?rnd(18,26):rnd(20,32),cy=py+rnd(-.35,.35)*ry,
+  Rc=rp/Math.sqrt(1-((py-cy)/ry)**2),rt=Math.max(1.3,Rc*(bir?.1:.15)),mat=bir?pick([LEAF[0],LEAF[4],LEAF[3]]):pick(LEAF),lean=rnd(-.06,.06);
+  trunk(g,x,dz,cy,rt,bir?BIRCH:MAT.trunk);
+  const cr=new T.Group();cr.position.set(x,cy,dz);cr.rotation.z=lean;
+  const main=mesh(pick(BLOB),mat,0,0,0,Rc*.92,ry*.92,Rc*.92);main.rotation.y=Math.random()*6;cr.add(main);
+  const n=pop?3:4+Math.floor(Math.random()*3);
+  for(let k=0;k<n;k++){const a=Math.random()*6.28,yy=rnd(-.5,.6)*ry,q=Math.sqrt(Math.max(0,1-(yy/ry)**2))*Rc*rnd(.35,.6),s=Rc*rnd(.45,.65);
+    const b=mesh(pick(BLOB),mat,Math.cos(a)*q,yy,Math.sin(a)*q,s,s*(pop?1.6:rnd(.8,1.1)),s);b.rotation.set(Math.random()*6,Math.random()*6,0);cr.add(b)}
+  g.add(cr);cols.push({t:'e',x,dz,cy,ry,Rc:Rc*.88,rt:rt+.3,rp})}
+function tree(g,cols,x,rp,dz=0){const r=Math.random();if(r<.38)fir(g,cols,x,rp,dz);else leafy(g,cols,x,rp,dz,r<.68?'oak':r<.84?'poplar':'birch')}
 function scatter(z,n,lo,hi,mk){const g=new T.Group(),cols=[];
   for(let i=0;i<n;i++){const rp=rnd(lo,hi),x=rnd(-1,1)*(FIELD+15);if(cols.some(c=>Math.abs(c.x-x)<c.rp+rp+15))continue;mk(g,cols,x,rp,rnd(-25,25))}
   return addOb({g,z,cols})}
@@ -227,12 +250,12 @@ function jetCross(z){const g=new T.Group(),dir=Math.random()<.5?1:-1,E=FIELD+140
 function jetHead(z){const g=new T.Group(),j=airliner(),x=rnd(-1,1)*(FIELD-10);j.rotation.y=-Math.PI/2;j.position.x=x;g.add(j);
   return addOb({g,z,air:1,vz:45,cols:[{t:'b',x,hw:14,hd:15}]})}
 
-/* nuages d'orage : masses sombres à éviter */
+/* nuages d'orage : on les traverse (voile gris un instant) */
 const stormMat=new T.SpriteMaterial({map:puffTex,color:0x6a6478,transparent:true,depthWrite:false,fog:true,opacity:.97});
 function storms(z){const g=new T.Group(),cols=[],n=1+Math.floor(Math.random()*2+(G.rn>.5?1:0));
   for(let i=0;i<n;i++){const r=rnd(12,18),x=rnd(-1,1)*(FIELD-5),dz=rnd(-40,40);if(cols.some(c=>Math.abs(c.x-x)<c.r+r+16))continue;
     for(let k=0;k<9;k++){const s=new T.Sprite(stormMat),a=Math.random()*6.28,q=Math.random()*r*.75,sz=r*rnd(1.3,2);s.scale.set(sz,sz*.8,1);s.position.set(x+Math.cos(a)*q,rnd(-.4,.6)*r,dz+Math.sin(a)*q);g.add(s)}
-    cols.push({t:'c',x,r:r*.85,dz})}
+    cols.push({t:'v',x,r,dz})}
   return addOb({g,z,cols,air:1})}
 
 /* ---------- pluie ---------- */
@@ -244,7 +267,7 @@ const FOG0=FOG.clone(),FOGR=new T.Color(.56,.58,.66),CW=new T.Color(1,1,1),CR=ne
 
 /* ---------- état ---------- */
 const G={v:60,dist:0,t:0,px:0,vx:0,roll:0,dead:0,since:0,next:200,passed:0,vmax:0,lastWall:{x:0,at:-1e9},hit:0,boom:null,
-  phase:'clear',nextW:35,py:0,pyT:0,rn:0,rnT:0,flash:0,lt:5};
+  veil:0,phase:'clear',nextW:35,py:0,pyT:0,rn:0,rnT:0,flash:0,lt:5};
 const V0=85,ACC=2.4,lat=()=>60+G.v*.42;
 const inp={l:0,r:0},ptr=new Map();
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){inp.l=1;e.preventDefault()}else if(e.key==='ArrowRight'){inp.r=1;e.preventDefault()}});
@@ -255,6 +278,7 @@ stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')document.bod
 stage.addEventListener('pointermove',e=>{if(ptr.has(e.pointerId))ptr.set(e.pointerId,side(e.clientX))});
 const up=e=>ptr.delete(e.pointerId);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')goFull()});
 function steer(){let s=inp.r-inp.l;ptr.forEach(v=>s+=v);s=Math.max(-1,Math.min(1,s));$('padL').classList.toggle('on',s<0);$('padR').classList.toggle('on',s>0);return s}
 let snapReq=0;
 addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&!e.repeat){snapReq=1;e.preventDefault()}});
@@ -298,9 +322,10 @@ function spawn(){const d=G.dist,at=d-SPAWN_Z,r=Math.random(),la=lat(),vv=G.v*1.2
   else forest(SPAWN_Z)}
 
 function radAt(c){const py=G.py;if(c.t==='k')return c.R*(1-(py-c.b)/c.H);
+  if(c.t==='e'){const q=(py-c.cy)/c.ry;if(q>=1)return 0;if(q<=-1)return c.rt;return Math.max(c.rt,c.Rc*Math.sqrt(1-q*q))}
   if(c.t==='t'){if(py>=c.yt)return 0;if(py<c.yb)return c.rt;return Math.max(c.rt,c.Rc*(1-(py-c.yb)/(c.yt-c.yb)))}return c.r}
 function hits(o){if(G.god)return false;for(const c of o.cols){const cz=o.z+(c.dz||0);if(Math.abs(cz-PZ)>60)continue;const dx=G.px-c.x;
-    if(c.t==='b'){if(Math.abs(dx)<PHW+c.hw&&Math.abs(cz-PZ)<PHD+c.hd)return true;continue}
+    if(c.t==='v')continue;if(c.t==='b'){if(Math.abs(dx)<PHW+c.hw&&Math.abs(cz-PZ)<PHD+c.hd)return true;continue}
     const r=radAt(c);if(r<=0)continue;const ex=Math.max(0,Math.abs(dx)-PHW),ez=Math.max(0,Math.abs(cz-PZ)-PHD);if(ex*ex+ez*ez<r*r)return true}
   return false}
 
@@ -362,6 +387,8 @@ function frame(now){
     if(play&&!o.done&&o.z-40>PZ){o.done=1;G.passed++}
     if(play&&hits(o)){crash();break}
     if(o.z>160){scene.remove(o.g);obs.splice(i,1)}}
+  let vl=0;for(const o of obs)for(const c of o.cols)if(c.t==='v'){const dz=o.z+(c.dz||0)-PZ+8,dx=G.px-c.x,k=1-Math.hypot(dx,dz)/(c.r*1.15);if(k>vl)vl=k}
+  G.veil+=(Math.min(1,vl*1.6)-G.veil)*Math.min(1,dt*6);$('veil').style.opacity=G.veil.toFixed(3);
   /* avion + caméra */
   plane.position.set(G.px,G.py+Math.sin(tt*1.7)*.5,PZ);pmesh.rotation.set(G.vx*-.0006+Math.max(-.3,Math.min(.3,(G.pyT-G.py)*.006)),0,G.roll);
   eng.material.opacity=.7+Math.sin(tt*40)*.2;
