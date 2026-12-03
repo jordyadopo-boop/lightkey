@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p app/www && cd app
           cp ../tothelight.html www/index.html
-          cp ../lk.js ../lk.css www/ && cp -r ../assets www/
+          cp ../tothelight-icon.png www/ && cp ../lk.js ../lk.css www/ && cp -r ../assets www/
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o www/three.min.js
           sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' www/index.html
       - name: Capacitor Android
@@ -33,6 +33,7 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application#' android/app/src/main/AndroidManifest.xml
           sed -i 's#<item name="windowNoTitle">true</item>#<item name="windowNoTitle">true</item>\n        <item name="android:windowFullscreen">true</item>#' android/app/src/main/res/values/styles.xml
           cp ../android-src/*.java android/app/src/main/java/com/lightkey/tothelight/
+          R=android/app/src/main/res; rm -rf $R/mipmap-anydpi-v26; cp -r ../android-src/icons/mipmap-* $R/
           npx cap sync android
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
       - name: Clé de signature fixe (mises à jour sans désinstaller)
