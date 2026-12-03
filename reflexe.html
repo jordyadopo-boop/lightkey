@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réflexe — LightKey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lk.css">
+<style>
+.rwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+.rbig{width:min(34vh,220px);aspect-ratio:1;display:grid;place-items:center;border-radius:28px;border:2px solid var(--accent);font-family:var(--f-mono);font-weight:600;font-size:min(18vh,120px);color:var(--text);
+  text-shadow:0 0 24px var(--accent);box-shadow:0 0 40px -6px var(--accent),inset 0 0 30px -10px var(--accent);background:rgba(var(--surf-rgb),.6);transition:transform .08s}
+.rbig.hit{transform:scale(.92)}
+.rbig.bad{border-color:var(--danger);box-shadow:0 0 40px -6px var(--danger);animation:shake .2s}
+@keyframes shake{25%{translate:-6px 0}75%{translate:6px 0}}
+.rq{display:flex;gap:10px;font-family:var(--f-mono);font-size:26px}
+.rq span{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.rq span:first-child{color:var(--text);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.rprog{width:min(420px,80%);height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.rprog i{display:block;height:100%;background:var(--accent);box-shadow:0 0 12px var(--accent);width:0}
+.rms{font-family:var(--f-ui);color:var(--muted);font-size:14px;height:20px}
+</style>
+</head>
+<body>
+<script src="lk.js"></script>
+<script>
+(()=>{
+'use strict';
+const L=LK,S=L.S,$=L.$,g=L.store.games.reflexe,N=40;
+const AZ=S.layout==='azerty';
+const SETS={home:{n:'Repos',k:L.HOME[S.layout]},haut:{n:'+ Haut',k:L.HOME[S.layout]+L.ROWS[S.layout][0]},bas:{n:'+ Bas',k:L.HOME[S.layout]+(AZ?'wxcvbn':'zxcvbnm')},
+  lettres:{n:'Lettres',k:'abcdefghijklmnopqrstuvwxyz'},chiffres:{n:'Chiffres',k:'0123456789'},symboles:{n:'Symboles',k:AZ?',;:!?./&é"\'(-è_çà)=':',./;\'[]-=!?@#()'}};
+const sh=L.page({title:'RÉFLEXE',
+  content:'<div class="rwrap"><div class="rms" id="rms"></div><div class="rbig" id="rbig">?</div><div class="rq" id="rq"></div><div class="rprog"><i id="rprog"></i></div></div>',
+  hud:[['n','Touche'],['avg','Moy.'],['acc','Préc.'],['best','Record']],
+  intro:`Une touche s'affiche : frappe-la le plus vite possible. ${N} touches par manche. Le jeu insiste sur tes touches fragiles.`,
+  opts:'<div><div class="lbl">Série de touches</div><div id="segSet"></div></div>',start,key});
+L.seg($('segSet'),Object.entries(SETS).map(([k,v])=>[k,v.n]),()=>S.reflexSet,v=>{S.reflexSet=v;best()});
+let R=null;
+function pick(){const ks=SETS[S.reflexSet].k;let b=null,bs=-1;for(let i=0;i<(S.adapt?4:1);i++){const c=ks[L.ri(ks.length)];const s=Math.random()*.6+(S.adapt?L.weakness(c)*2:0);if(s>bs&&c!==R.last){bs=s;b=c}}R.last=b||ks[0];return R.last}
+function start(){R={q:[],i:0,times:[],ok:0,bad:0,sess:{},last:''};for(let i=0;i<6;i++)R.q.push(pick());show();$('rms').textContent='';hud()}
+function show(){
+  $('rbig').textContent=R.q[0];$('rq').innerHTML=R.q.slice(1,6).map(c=>`<span>${L.esc(c)}</span>`).join('');
+  $('rprog').style.width=(R.i/N*100)+'%';R.t0=sh.now();sh.kb.next(R.q[0]);
+}
+function key(e){
+  if(e.key==='Backspace')return;
+  const exp=R.q[0],big=$('rbig');
+  const ok=e.key===exp||e.key.toLowerCase()===exp;
+  if(ok){
+    const ms=Math.round(sh.now()-R.t0);R.times.push(ms);R.ok++;R.i++;L.recordKey(exp,true,R.sess);L.beep(600+Math.max(0,800-ms)/2,.03,'triangle',.03);
+    $('rms').textContent=ms+' ms';big.classList.remove('bad');big.classList.add('hit');setTimeout(()=>big.classList.remove('hit'),80);
+    R.q.shift();R.q.push(pick());if(R.i>=N)return finish();show();
+  }else{R.bad++;L.recordKey(exp,false,R.sess);L.beep(150,.07,'square',.04);big.classList.remove('bad');void big.offsetWidth;big.classList.add('bad')}
+  hud();
+}
+const avg=()=>R.times.length?Math.round(R.times.reduce((a,b)=>a+b,0)/R.times.length):0;
+const acc=()=>{const n=R.ok+R.bad;return n?Math.round(R.ok/n*100):100};
+function best(){const b=g.best[S.reflexSet];$('h_best').textContent=b?b+' ms':'–'}
+function hud(){$('h_n').textContent=Math.min(R.i+1,N)+'/'+N;$('h_avg').textContent=avg()+' ms';$('h_acc').textContent=acc()+'%';best()}
+function finish(){
+  const a=avg(),ac=acc(),b=g.best[S.reflexSet],rec=!b||a<b;
+  g.games++;if(rec)g.best[S.reflexSet]=a;L.logGame({game:'reflexe',ms:a,acc:ac,set:S.reflexSet,score:Math.round(60000/Math.max(a,1))});
+  const fast=Math.min(...R.times),kpm=Math.round(60000/Math.max(a,1));const wk=L.weakList(R.sess,4);
+  sh.end(rec?'Nouveau record !':'Manche terminée',[[a+' ms','Moyenne'],[fast+' ms','Plus rapide'],[ac+'%','Précision'],[kpm,'Touches/min'],[R.bad,'Fautes'],[g.best[S.reflexSet]+' ms','Record '+SETS[S.reflexSet].n]],
+    wk.length?'Touches à travailler : '+wk.map(([k])=>`<span class="kbd">${L.esc(k)}</span>`).join(' '):'Aucune erreur. Réflexes affûtés.');
+}
+best();
+})();
+</script>
+</body>
+</html>

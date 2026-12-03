@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Course — LightKey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lk.css">
+<style>
+.cwrap{position:absolute;inset:0;display:grid;place-items:center;padding:24px}
+.cbox{width:min(980px,100%);height:calc(3 * 1.9em);overflow:hidden;font-family:var(--f-mono);font-size:clamp(20px,2.6vw,30px);line-height:1.9;position:relative}
+.ctext{position:absolute;left:0;right:0;top:0;transition:transform .18s ease;white-space:pre-wrap;word-break:keep-all}
+.ctext span{color:var(--muted);opacity:.55;border-radius:3px}
+.ctext span.ok{color:var(--text);opacity:1;text-shadow:0 0 10px color-mix(in srgb,var(--accent) 50%,transparent)}
+.ctext span.fix{color:var(--danger);opacity:1}
+.ctext span.cur{opacity:1;color:var(--text);box-shadow:inset 0 -3px 0 var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ctext span.err{background:color-mix(in srgb,var(--danger) 45%,transparent)!important;box-shadow:inset 0 -3px 0 var(--danger)}
+.timer{position:absolute;top:18px;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-size:42px;font-weight:800;text-shadow:0 0 20px var(--accent);font-variant-numeric:tabular-nums}
+.tbar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);box-shadow:0 0 14px var(--accent);transform-origin:left}
+</style>
+</head>
+<body>
+<script src="lk.js"></script>
+<script>
+(()=>{
+'use strict';
+const L=LK,S=L.S,$=L.$,g=L.store.games.course;
+const sh=L.page({title:'COURSE',
+  content:'<div class="timer" id="timer"></div><div class="cwrap"><div class="cbox"><div class="ctext" id="ctext"></div></div></div><div class="tbar" id="tbar"></div>',
+  hud:[['wpm','MPM'],['acc','Préc.'],['err','Fautes'],['best','Record']],
+  intro:'Un texte, un chrono. Une faute bloque : tu dois taper la bonne touche pour avancer. Le chrono démarre à ta première touche.',
+  opts:`<div><div class="lbl">Durée</div><div id="segDur"></div></div>
+  <label class="o">Texte <select id="selSrc"><option value="fr">Français</option><option value="en">Anglais</option><option value="code">Code & symboles</option><option value="mix">Mélange</option></select></label>`,
+  start,key});
+L.seg($('segDur'),[[30,'30 s'],[60,'1 min'],[120,'2 min']],()=>S.courseDur,v=>S.courseDur=+v);
+$('selSrc').value=S.courseSrc;$('selSrc').onchange=e=>{S.courseSrc=e.target.value;L.save();e.target.blur()};
+const box=$('ctext');let T=null;
+function words(n){const a=[];for(let i=0;i<n;i++)a.push(L.genWord(5+L.ri(8),new Set(),S.courseSrc));return a.join(' ')+' '}
+function add(txt){for(const ch of txt){const s=document.createElement('span');s.textContent=ch;box.appendChild(s);T.text+=ch}}
+function start(){
+  box.innerHTML='';box.style.transform='';T={text:'',i:0,ok:0,bad:0,started:false,errHere:false,sess:{}};
+  add(words(40));mark();hud();$('timer').textContent=S.courseDur;$('tbar').style.transform='scaleX(1)';
+}
+function mark(){
+  const sp=box.children,c=sp[T.i];[...box.querySelectorAll('.cur')].forEach(e=>e.classList.remove('cur'));
+  if(!c)return;c.classList.add('cur');
+  const lh=parseFloat(getComputedStyle(box).lineHeight);const line=Math.round(c.offsetTop/lh);
+  box.style.transform=`translateY(${-Math.max(0,line-1)*lh}px)`;
+  sh.kb.next(T.text[T.i]);
+}
+function key(e){
+  if(e.key==='Backspace')return;
+  if(!T.started){T.started=true;sh.clock=0;sh._t=performance.now()}
+  const exp=T.text[T.i],sp=box.children[T.i];
+  if(L.eq(exp,e.key)){
+    sp.classList.remove('err');sp.classList.add(T.errHere?'fix':'ok');T.errHere=false;T.i++;T.ok++;L.recordKey(exp,true,T.sess);
+    if(T.text.length-T.i<120)add(words(20));
+    mark();
+  }else{
+    T.bad++;T.errHere=true;L.recordKey(exp,false,T.sess);sp.classList.remove('err');void sp.offsetWidth;sp.classList.add('err');L.beep(160,.06,'square',.03);
+  }
+  hud();
+}
+const el=()=>T&&T.started?sh.now()/1000:0;
+const wpm=()=>{const t=el();return t>1?Math.round(T.ok/5/(t/60)):0};
+const acc=()=>{const n=T.ok+T.bad;return n?Math.round(T.ok/n*100):100};
+function hud(){if(!T)return;$('h_wpm').textContent=wpm();$('h_acc').textContent=acc()+'%';$('h_err').textContent=T.bad;$('h_best').textContent=g.best}
+function tick(){
+  if(sh.state==='play'&&T){
+    const left=Math.max(0,S.courseDur-el());$('timer').textContent=Math.ceil(left);$('tbar').style.transform=`scaleX(${left/S.courseDur})`;
+    if(T.started&&Math.floor(el()*4)!==T.q){T.q=Math.floor(el()*4);hud()}
+    if(T.started&&left<=0)finish();
+  }
+  requestAnimationFrame(tick);
+}
+function finish(){
+  const w=Math.round(T.ok/5/(S.courseDur/60)),a=acc(),rec=w>g.best;
+  g.games++;if(rec){g.best=w;g.bestAcc=a}L.logGame({game:'course',wpm:w,acc:a,score:T.ok,dur:S.courseDur});
+  const wk=L.weakList(T.sess,4);
+  sh.end(rec?'Nouveau record !':'Temps écoulé',[[w,'MPM'],[a+'%','Précision'],[T.bad,'Fautes'],[T.ok,'Caractères'],[S.courseDur+' s','Durée'],[g.best,'Record MPM']],
+    wk.length?'Touches à travailler : '+wk.map(([k])=>`<span class="kbd">${L.esc(k)}</span>`).join(' '):'Zéro faute. Impeccable.');
+}
+$('h_best').textContent=g.best;requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

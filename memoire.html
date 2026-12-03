@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mémoire — LightKey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lk.css">
+<style>
+.mwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px}
+.mword{font-family:var(--f-mono);font-weight:600;font-size:clamp(34px,6vw,72px);letter-spacing:.08em;text-shadow:0 0 26px var(--accent);min-height:1.3em;transition:opacity .15s,filter .15s}
+.mword.gone{opacity:0;filter:blur(8px)}
+.mslots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.mslots span{width:44px;height:56px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;font-family:var(--f-mono);font-size:28px;background:rgba(var(--surf-rgb),.5)}
+.mslots span.on{border-color:var(--accent);box-shadow:0 0 14px -2px var(--accent)}
+.mslots span.ok{color:var(--text);border-color:color-mix(in srgb,var(--accent) 60%,transparent);text-shadow:0 0 10px var(--accent)}
+.mslots span.ko{color:var(--danger);border-color:var(--danger);box-shadow:0 0 14px -2px var(--danger)}
+.mmsg{font-family:var(--f-ui);color:var(--muted);letter-spacing:.06em;height:22px}
+.mbar{width:min(360px,70%);height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.mbar i{display:block;height:100%;background:var(--accent);box-shadow:0 0 12px var(--accent);transform-origin:left}
+</style>
+</head>
+<body>
+<script src="lk.js"></script>
+<script>
+(()=>{
+'use strict';
+const L=LK,S=L.S,$=L.$,g=L.store.games.memoire;
+const sh=L.page({title:'MÉMOIRE',kb:false,
+  content:'<div class="mwrap"><div class="mmsg" id="mmsg"></div><div class="mword" id="mword"></div><div class="mbar"><i id="mbar"></i></div><div class="mslots" id="mslots"></div></div>',
+  hud:[['score','Score'],['len','Longueur'],['streak','Série'],['lives','','lives'],['best','Record']],
+  intro:"Une séquence s'affiche un instant puis disparaît. Retape-la de mémoire, sans regarder le clavier. Elle s'allonge à chaque réussite.",
+  opts:'<div><div class="lbl">Séquences</div><div id="segSrc"></div></div>',start,key,
+  pause(){$('mword').classList.add('gone')},resume(){if(M&&M.phase==='show')$('mword').classList.remove('gone')}});
+L.seg($('segSrc'),[['mots','Mots'],['lettres','Lettres'],['chiffres','Chiffres'],['mix','Mélange']],()=>S.memSrc,v=>S.memSrc=v);
+let M=null;
+function seq(n){
+  const src=S.memSrc==='mix'?['mots','lettres','chiffres'][L.ri(3)]:S.memSrc;
+  if(src==='mots'){const w=L.genOne(Math.random()<.5?'fr':'en',1,n);if(w)return S.accents?w:L.strip(w)}
+  const a=src==='chiffres'?'0123456789':'azertyuiopqsdfghjklmwxcvbn';let s='';for(let i=0;i<n;i++)s+=a[L.ri(a.length)];return s;
+}
+function start(){M={score:0,len:3,streak:0,lives:3,ok:0,bad:0,sess:{}};next()}
+function next(){
+  M.word=seq(M.len);M.typed='';M.phase='show';
+  M.flash=Math.max(450,700+M.len*230-M.streak*35);M.t0=sh.now();
+  $('mword').textContent=M.word;$('mword').classList.remove('gone');$('mmsg').textContent='Mémorise…';
+  $('mslots').innerHTML=[...M.word].map(()=>'<span></span>').join('');hud();
+}
+function hide(){M.phase='type';$('mword').classList.add('gone');$('mmsg').textContent='À toi !';slots()}
+function slots(){[...$('mslots').children].forEach((s,i)=>{s.className=i<M.typed.length?'ok':i===M.typed.length&&M.phase==='type'?'on':'';s.textContent=i<M.typed.length?M.typed[i]:''})}
+function key(e){
+  if(M.phase==='wait'||e.key==='Backspace')return;
+  if(M.phase==='show')hide();
+  const exp=M.word[M.typed.length];
+  if(L.eq(exp,e.key)){
+    M.typed+=exp;M.ok++;L.recordKey(exp,true,M.sess);L.beep(500+M.typed.length*50,.03,'triangle',.03);slots();
+    if(M.typed.length===M.word.length){
+      M.score+=M.word.length;M.streak++;if(M.streak%2===0)M.len=Math.min(14,M.len+1);
+      M.phase='wait';$('mmsg').textContent='Parfait !';L.beep(880,.1,'triangle',.05);hud();setTimeout(()=>sh.state!=='over'&&next(),550);
+    }
+  }else{
+    M.bad++;M.lives--;M.streak=0;L.recordKey(exp,false,M.sess);L.beep(130,.2,'sawtooth',.05);
+    const sl=$('mslots').children[M.typed.length];if(sl){sl.className='ko';sl.textContent=exp}
+    $('mword').textContent=M.word;$('mword').classList.remove('gone');$('mmsg').textContent='C’était :';M.phase='wait';hud();
+    if(M.lives<=0)return setTimeout(finish,900);
+    M.len=Math.max(3,M.len-1);setTimeout(()=>sh.state!=='over'&&next(),1300);
+  }
+}
+function hud(){$('h_score').textContent=M.score;$('h_len').textContent=M.len;$('h_streak').textContent=M.streak;$('h_lives').textContent='◆'.repeat(Math.max(0,M.lives))+'◇'.repeat(3-Math.max(0,M.lives));$('h_best').textContent=g.best}
+function finish(){
+  const rec=M.score>g.best;g.games++;if(rec)g.best=M.score;
+  const a=M.ok+M.bad?Math.round(M.ok/(M.ok+M.bad)*100):100;L.logGame({game:'memoire',score:M.score,acc:a,len:M.len});
+  sh.end(rec?'Nouveau record !':'Mémoire saturée',[[M.score,'Score'],[M.len,'Longueur atteinte'],[a+'%','Précision'],[g.best,'Record']],'Astuce : lis la séquence par blocs de 3 ou 4 caractères.');
+}
+function tick(){
+  if(sh.state==='play'&&M&&M.phase==='show'){const p=1-(sh.now()-M.t0)/M.flash;$('mbar').style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)hide()}
+  else if(M&&M.phase!=='show')$('mbar').style.transform='scaleX(0)';
+  requestAnimationFrame(tick);
+}
+$('h_best').textContent=g.best;requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
